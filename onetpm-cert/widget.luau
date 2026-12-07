@@ -60,6 +60,8 @@ local function parse(stdout, caFilter)
   local best = nil
   local currentCa = nil
   local currentId = nil
+  local cas = {} -- distinct signing CAs in the agent, in order seen
+  local seenCa = {}
   for line in string.gmatch(stdout or "", "[^\n]+") do
     local tag, rest = string.match(line, "^(%S+)%s?(.*)$")
     if tag == "rc" then
@@ -67,13 +69,17 @@ local function parse(stdout, caFilter)
     elseif tag == "ca" then
       currentCa = rest
       currentId = nil
+      if rest ~= "" and not seenCa[rest] then
+        seenCa[rest] = true
+        table.insert(cas, rest)
+      end
     elseif tag == "id" then
       currentId = string.gsub(rest, '^"(.*)"$', "%1")
     elseif tag == "exp" then
       local exp = rest == "forever" and math.huge or tonumber(rest)
       local caOk = caFilter == "" or currentCa == caFilter
       if caOk and exp ~= nil and (best == nil or exp > best.exp) then
-        best = { exp = exp, id = currentId or "?" }
+        best = { exp = exp, id = currentId or "?", ca = currentCa }
       end
       currentCa = nil
       currentId = nil
@@ -82,9 +88,10 @@ local function parse(stdout, caFilter)
   if rc == 2 or rc == nil then
     return { kind = "no-agent" }
   elseif best == nil then
-    return { kind = "missing" }
+    -- Certificates present but none from the configured CA: list what was found.
+    return { kind = "missing", cas = cas }
   end
-  return { kind = "cert", exp = best.exp, id = best.id }
+  return { kind = "cert", exp = best.exp, id = best.id, ca = best.ca }
 end
 
 local function render()
@@ -114,6 +121,9 @@ local function render()
     end
     table.insert(rows, { noctalia.tr("bar.status"), noctalia.tr(statusKey) })
     table.insert(rows, { noctalia.tr("bar.key-id"), state.id })
+    if state.ca ~= nil then
+      table.insert(rows, { noctalia.tr("bar.ca"), state.ca })
+    end
     if state.exp ~= math.huge then
       table.insert(rows, { noctalia.tr("bar.expires"), os.date("%a %d %b %H:%M", state.exp) })
       if remaining > 0 then
@@ -123,7 +133,13 @@ local function render()
   else
     color = expiredColor
     statusKey = state.kind == "no-agent" and "bar.no-agent" or "bar.missing"
+    if state.cas ~= nil and #state.cas > 0 then
+      statusKey = "bar.wrong-ca"
+    end
     table.insert(rows, { noctalia.tr("bar.status"), noctalia.tr(statusKey) })
+    for _, ca in ipairs(state.cas or {}) do
+      table.insert(rows, { noctalia.tr("bar.found-ca"), ca })
+    end
   end
 
   if statusKey ~= nil and statusKey ~= "bar.ok" then

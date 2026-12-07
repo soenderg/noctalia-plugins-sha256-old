@@ -1,6 +1,6 @@
 id = "asj/onetpm-cert"
 name = "OneTPM Cert"
-version = "1.0.0"
+version = "1.0.1"
 plugin_api = 3
 author = "Anders Doozer"
 license = "MIT"
@@ -31,7 +31,7 @@ key = "ca_fingerprint"
 type = "string"
 label_key = "settings.ca-fingerprint.label"
 description_key = "settings.ca-fingerprint.description"
-default = "SHA256:eiETCYIeeKlCDNxg1xN+45Lgus4hC5qVUgWndk3sh8A"
+default = ""
 
 [[setting]]
 key = "terminal"

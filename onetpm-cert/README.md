@@ -39,7 +39,8 @@ end = [ "tray", "asj/onetpm-cert:bar", "clock" ]
 
 ## Usage
 
-- **Hover** to see the status, Key ID, expiry time and time remaining.
+- **Hover** to see the status, Key ID, signing CA, expiry time and time remaining. If the agent has
+  certificates but none from the CA in `ca_fingerprint`, the tooltip lists the CAs it found instead.
 - **Left click** to check again immediately.
 - **Right click** to open a terminal running `onetpmctl agent regen`. Enter the CA passphrase there.
   The terminal closes on success (stays open on failure so you can read the error), and the widget
@@ -62,9 +63,9 @@ SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/onetpm/agent.sock \
   ssh-add -L | grep -- -cert | ssh-keygen -L -f -
 ```
 
-It reads the `Signing CA`, `Key ID` and `Valid: … to …` lines for each certificate. Only certificates
-signed by the CA in `ca_fingerprint` count, so a certificate from another CA cannot hide an expired
-OneTPM one. If several match, the one that expires last is used.
+It reads the `Signing CA`, `Key ID` and `Valid: … to …` lines for each certificate. If
+`ca_fingerprint` is set, only certificates signed by that CA count, so a certificate from another CA
+cannot hide an expired OneTPM one. If several match, the one that expires last is used.
 
 Noctalia normally runs without `SSH_AUTH_SOCK`, so the socket is set explicitly through the
 `agent_socket` setting.
@@ -74,7 +75,7 @@ Noctalia normally runs without `SSH_AUTH_SOCK`, so the socket is set explicitly 
 | Key | Default | Description |
 | --- | --- | --- |
 | `warn_hours` | `2.0` | Turn yellow when the certificate expires within this many hours |
-| `ca_fingerprint` | your OneTPM CA | Only certificates signed by this CA count; empty accepts any CA |
+| `ca_fingerprint` | empty | Only certificates signed by this CA count; empty accepts any CA |
 | `agent_socket` | `$XDG_RUNTIME_DIR/onetpm/agent.sock` | Agent socket to query; shell variables are expanded |
 | `refresh_interval` | `30` | Seconds between checks |
 | `terminal` | `foot` | Terminal for right click, run as `<terminal> -e sh -c '<command>'` |
@@ -84,8 +85,16 @@ Noctalia normally runs without `SSH_AUTH_SOCK`, so the socket is set explicitly 
 | `warn_color` | `#f5c542` | Color when expiring soon |
 | `expired_color` | `error` | Color when expired or missing |
 
-Find the CA fingerprint on the `Signing CA:` line of `ssh-keygen -L` output. If you create a new
-OneTPM CA, update `ca_fingerprint`, otherwise the icon stays red.
+By default any certificate in the agent counts. If the agent also holds certificates from other CAs,
+set `ca_fingerprint` to your OneTPM CA's fingerprint. Find it on the `Signing CA:` line of this
+command's output:
+
+```sh
+SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/onetpm/agent.sock \
+  ssh-add -L | grep -- -cert | ssh-keygen -L -f - | grep 'Signing CA'
+```
+
+If you create a new OneTPM CA, update `ca_fingerprint`, otherwise the icon stays red.
 
 Settings can be changed in Noctalia's plugin settings or under
 `[plugin_settings."asj/onetpm-cert"]` in `settings.toml`.
