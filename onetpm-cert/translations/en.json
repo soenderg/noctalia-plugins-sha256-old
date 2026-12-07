@@ -1,0 +1,46 @@
+{
+  "bar": {
+    "title": "OneTPM certificate",
+    "status": "Status",
+    "key-id": "Key ID",
+    "expires": "Expires",
+    "remaining": "Remaining",
+    "ok": "Valid",
+    "expiring": "Expiring soon",
+    "expired": "Expired",
+    "missing": "No OneTPM certificate in agent",
+    "no-agent": "Agent not reachable",
+    "hint": "Renew",
+    "hint-cmd": "Right click (onetpmctl agent regen)"
+  },
+  "settings": {
+    "warn-hours": {
+      "label": "Warning threshold (hours)",
+      "description": "Turn the icon yellow when the certificate expires within this many hours."
+    },
+    "agent-socket": {
+      "label": "SSH agent socket",
+      "description": "SSH_AUTH_SOCK used to query the agent. Shell variables are expanded."
+    },
+    "ca-fingerprint": {
+      "label": "OneTPM CA fingerprint",
+      "description": "Only certificates signed by this CA count (as shown on the 'Signing CA' line of ssh-keygen -L). Leave empty to accept any CA."
+    },
+    "terminal": {
+      "label": "Terminal",
+      "description": "Terminal used for the passphrase prompt on right click. Invoked as <terminal> -e sh -c '<command>'."
+    },
+    "regen-command": {
+      "label": "Regen command",
+      "description": "Command run in the terminal on right click."
+    },
+    "refresh-interval": {
+      "label": "Refresh interval (seconds)",
+      "description": "How often the agent is queried."
+    },
+    "glyph": { "label": "Icon" },
+    "ok-color": { "label": "Valid color" },
+    "warn-color": { "label": "Expiring-soon color" },
+    "expired-color": { "label": "Expired color" }
+  }
+}

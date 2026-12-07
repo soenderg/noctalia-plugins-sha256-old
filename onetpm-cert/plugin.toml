@@ -1,0 +1,85 @@
+id = "asj/onetpm-cert"
+name = "OneTPM Cert"
+version = "1.0.0"
+plugin_api = 3
+author = "Anders Doozer"
+license = "MIT"
+description = "Shows the OneTPM SSH certificate status in the bar: normal while valid, yellow when it is about to expire, red when it has expired or is missing."
+tags = ["bar", "ssh", "security"]
+icon = "spy"
+dependencies = ["ssh-add", "ssh-keygen", "date", "onetpmctl"]
+
+[[setting]]
+key = "warn_hours"
+type = "double"
+label_key = "settings.warn-hours.label"
+description_key = "settings.warn-hours.description"
+default = 2.0
+min = 0.0
+max = 24.0
+step = 0.25
+
+[[setting]]
+key = "agent_socket"
+type = "string"
+label_key = "settings.agent-socket.label"
+description_key = "settings.agent-socket.description"
+default = "$XDG_RUNTIME_DIR/onetpm/agent.sock"
+
+[[setting]]
+key = "ca_fingerprint"
+type = "string"
+label_key = "settings.ca-fingerprint.label"
+description_key = "settings.ca-fingerprint.description"
+default = "SHA256:eiETCYIeeKlCDNxg1xN+45Lgus4hC5qVUgWndk3sh8A"
+
+[[setting]]
+key = "terminal"
+type = "string"
+label_key = "settings.terminal.label"
+description_key = "settings.terminal.description"
+default = "foot"
+
+[[setting]]
+key = "regen_command"
+type = "string"
+label_key = "settings.regen-command.label"
+description_key = "settings.regen-command.description"
+default = "onetpmctl agent regen"
+
+[[setting]]
+key = "refresh_interval"
+type = "int"
+label_key = "settings.refresh-interval.label"
+description_key = "settings.refresh-interval.description"
+default = 30
+min = 5
+max = 3600
+
+[[setting]]
+key = "glyph"
+type = "glyph"
+label_key = "settings.glyph.label"
+default = "spy"
+
+[[setting]]
+key = "ok_color"
+type = "color"
+label_key = "settings.ok-color.label"
+default = "on_surface"
+
+[[setting]]
+key = "warn_color"
+type = "color"
+label_key = "settings.warn-color.label"
+default = "#f5c542"
+
+[[setting]]
+key = "expired_color"
+type = "color"
+label_key = "settings.expired-color.label"
+default = "error"
+
+[[widget]]
+id = "bar"
+entry = "widget.luau"
