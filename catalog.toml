@@ -5,8 +5,8 @@
 [[plugin]]
 id = "asj/onetpm-cert"
 name = "OneTPM Cert"
-version = "1.0.0"
-updated_at = 1796626976
+version = "1.0.1"
+updated_at = 1796628087
 added_at = 1796626976
 author = "Anders Doozer"
 license = "MIT"
