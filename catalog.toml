@@ -6,8 +6,8 @@
 id = "asj/onetpm-cert"
 name = "OneTPM Cert"
 version = "1.0.0"
-updated_at = 1796371595
-added_at = 1796371595
+updated_at = 1796626976
+added_at = 1796626976
 author = "Anders Doozer"
 license = "MIT"
 icon = "spy"
